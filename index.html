@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FINANCE PRO — Executive Wealth & Cashflow Suite</title>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo">
+            <i data-lucide="layers"></i>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">FINANCE <span class="accent">PRO</span></span>
+            <span class="brand-tag">Wealth OS • UZS</span>
+          </div>
+        </div>
+        <button class="icon-btn mobile-close" id="closeSidebar" aria-label="Close Menu">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="transactions">
+          <i data-lucide="arrow-left-right"></i>
+          <span>Transactions</span>
+        </button>
+        <button class="nav-item" data-view="reports">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Monthly Reports</span>
+        </button>
+        <button class="nav-item" data-view="budget">
+          <i data-lucide="calculator"></i>
+          <span>Budget Calculator</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="demo-badge">
+          <span class="pulse-dot"></span>
+          <span>Sandbox Demo Mode</span>
+        </div>
+        <button class="btn btn-ghost btn-sm full-width" id="resetDemoBtn">
+          <i data-lucide="rotate-ccw"></i>
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-toggle" id="openSidebar" aria-label="Open Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Executive Overview</h1>
+            <p class="page-subtitle" id="currentDateDisplay">Financial telemetry in Uzbekistani Som (UZS)</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="month-selector-wrap">
+            <i data-lucide="calendar"></i>
+            <select id="globalMonthFilter" aria-label="Select Month">
+              <option value="all">All Time</option>
+            </select>
+          </div>
+
+          <button class="icon-btn theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">
+            <i data-lucide="sun" class="sun-icon"></i>
+            <i data-lucide="moon" class="moon-icon"></i>
+          </button>
+
+          <button class="btn btn-primary" id="openAddModalBtn">
+            <i data-lucide="plus"></i>
+            <span>New Transaction</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD OVERVIEW -->
+      <section class="view-section active" id="view-dashboard">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="card kpi-card balance-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Net Balance</span>
+              <div class="kpi-icon primary"><i data-lucide="wallet"></i></div>
+            </div>
+            <div class="kpi-value mono" id="kpiBalance">0 UZS</div>
+            <div class="kpi-meta">
+              <span class="badge positive" id="savingsRateBadge">0% Savings Rate</span>
+              <span class="muted">Available liquidity</span>
+            </div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Income</span>
+              <div class="kpi-icon income"><i data-lucide="trending-up"></i></div>
+            </div>
+            <div class="kpi-value mono text-income" id="kpiIncome">0 UZS</div>
+            <div class="kpi-meta">
+              <span class="muted" id="incomeCountText">0 inflow entries</span>
+            </div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Expenses</span>
+              <div class="kpi-icon expense"><i data-lucide="trending-down"></i></div>
+            </div>
+            <div class="kpi-value mono text-expense" id="kpiExpense">0 UZS</div>
+            <div class="kpi-meta">
+              <span class="muted" id="expenseCountText">0 outflow entries</span>
+            </div>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Monthly Budget Health</span>
+              <div class="kpi-icon warning"><i data-lucide="pie-chart"></i></div>
+            </div>
+            <div class="kpi-value mono" id="kpiBudgetRemaining">0 UZS</div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="kpiBudgetBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-grid">
+          <div class="card chart-card large">
+            <div class="card-header">
+              <div>
+                <h3>Cash Flow Analytics</h3>
+                <p class="muted">Monthly Income vs. Expenses comparison (UZS)</p>
+              </div>
+              <div class="chart-legend-custom">
+                <span><i class="dot income"></i> Income</span>
+                <span><i class="dot expense"></i> Expense</span>
+              </div>
+            </div>
+            <div class="canvas-container">
+              <canvas id="cashflowChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3>Expense Allocation</h3>
+                <p class="muted">Spending by category</p>
+              </div>
+            </div>
+            <div class="canvas-container doughnut-wrap">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Preview -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Recent Activity</h3>
+              <p class="muted">Latest recorded financial movements</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-nav-jump="transactions">
+              View All <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>Title & Notes</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th class="text-right">Amount (UZS)</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recentTxBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FULL TRANSACTION HISTORY -->
+      <section class="view-section" id="view-transactions">
+        <div class="card">
+          <div class="filter-bar">
+            <div class="search-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="searchInput" placeholder="Search by title, note, or amount..." />
+            </div>
+
+            <div class="filter-controls">
+              <select id="typeFilter">
+                <option value="all">All Types</option>
+                <option value="income">Income Only</option>
+                <option value="expense">Expenses Only</option>
+              </select>
+
+              <select id="categoryFilter">
+                <option value="all">All Categories</option>
+              </select>
+
+              <button class="btn btn-ghost" id="clearFiltersBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>Transaction</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th>Date</th>
+                  <th class="text-right">Amount (UZS)</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allTxBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state hidden" id="emptyTxState">
+            <i data-lucide="inbox"></i>
+            <h4>No matching transactions found</h4>
+            <p class="muted">Try adjusting your search query or filters, or add a new transaction.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MONTHLY FINANCIAL REPORTS -->
+      <section class="view-section" id="view-reports">
+        <div class="reports-summary-grid" id="monthlyReportCards"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Monthly Financial Statement</h3>
+              <p class="muted">Comprehensive month-by-month breakdown of inflows, outflows, and net savings</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th class="text-right">Total Income</th>
+                  <th class="text-right">Total Expenses</th>
+                  <th class="text-right">Net Savings</th>
+                  <th class="text-right">Savings Rate</th>
+                  <th>Top Expense Category</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyReportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: BUDGET CALCULATOR -->
+      <section class="view-section" id="view-budget">
+        <div class="budget-grid">
+          <!-- Interactive 50/30/20 Smart Calculator -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>50 / 30 / 20 Smart Budget Planner</h3>
+                <p class="muted">Calculate optimal UZS allocation based on your monthly net income</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="useActualIncomeBtn">Use Actual Income</button>
+            </div>
+
+            <div class="form-group">
+              <label for="calcIncomeInput">Target Monthly Income (UZS)</label>
+              <input type="number" id="calcIncomeInput" class="mono" placeholder="e.g. 15000000" step="100000" />
+            </div>
+
+            <div class="allocation-cards">
+              <div class="alloc-box needs">
+                <div class="alloc-head">
+                  <span>50% Needs (Essentials)</span>
+                  <strong class="mono" id="allocNeedsVal">0 UZS</strong>
+                </div>
+                <p class="muted">Housing, utilities, groceries, healthcare, transport</p>
+              </div>
+
+              <div class="alloc-box wants">
+                <div class="alloc-head">
+                  <span>30% Wants (Lifestyle)</span>
+                  <strong class="mono" id="allocWantsVal">0 UZS</strong>
+                </div>
+                <p class="muted">Dining out, shopping, entertainment, travel</p>
+              </div>
+
+              <div class="alloc-box savings">
+                <div class="alloc-head">
+                  <span>20% Savings & Investments</span>
+                  <strong class="mono" id="allocSavingsVal">0 UZS</strong>
+                </div>
+                <p class="muted">Emergency fund, deposits, investments, debt payoff</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Budget Limits -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Monthly Category Limits</h3>
+                <p class="muted">Set spending caps per category and track real-time burn rate</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="saveBudgetsBtn">Save Limits</button>
+            </div>
+            <div class="budget-limits-list" id="budgetLimitsList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Transaction Modal -->
+  <div class="modal-backdrop" id="txModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Transaction</h3>
+        <button class="icon-btn" id="closeModalBtn"><i data-lucide="x"></i></button>
+      </div>
+
+      <form id="txForm">
+        <input type="hidden" id="txId" />
+
+        <div class="type-switcher">
+          <input type="radio" name="txType" id="typeExpense" value="expense" checked />
+          <label for="typeExpense" class="type-btn expense">
+            <i data-lucide="arrow-up-right"></i> Expense
+          </label>
+
+          <input type="radio" name="txType" id="typeIncome" value="income" />
+          <label for="typeIncome" class="type-btn income">
+            <i data-lucide="arrow-down-left"></i> Income
+          </label>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txTitle">Title *</label>
+            <input type="text" id="txTitle" placeholder="e.g., Korzinka Groceries" required />
+          </div>
+          <div class="form-group">
+            <label for="txAmount">Amount (UZS) *</label>
+            <input type="number" id="txAmount" class="mono" placeholder="250000" min="1" step="any" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="txCategory">Category *</label>
+            <select id="txCategory" required></select>
+          </div>
+          <div class="form-group">
+            <label for="txDate">Date *</label>
+            <input type="date" id="txDate" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="txNote">Notes (Optional)</label>
+          <input type="text" id="txNote" placeholder="Additional context or receipt reference..." />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveTxBtn">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
